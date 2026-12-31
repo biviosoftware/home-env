@@ -1,0 +1,53 @@
+#!/bin/bash
+#
+# paste-script [--run] file: paste a script, then Ctrl-D. Writes the
+# "#paste " lines before #paste-end, without that prefix, to file.
+# The prefix keeps the pasted lines harmless in shell history.
+#
+set -eou pipefail
+
+_err() {
+    echo "paste-script: $*" 1>&2
+    exit 1
+}
+
+_main() {
+    declare run=
+    if [[ ${1:-} == --run ]]; then
+        run=1
+        shift
+    fi
+    if (( $# != 1 )); then
+        _err 'usage: paste-script [--run] file'
+    fi
+    declare f=$1
+    declare s=$(_script)
+    if [[ ! $s ]]; then
+        _err 'no #paste lines ending with #paste-end'
+    fi
+    printf '%s\n' "$s" > "$f"
+    printf '%s\n' "$s"
+    if [[ $run ]]; then
+        exec bash "$f"
+    fi
+    echo "wrote $f; to run: bash $f" 1>&2
+}
+
+_script() {
+    # e2 97 8f starts a reply, which may share a line with the first #paste
+    perl -e '
+        my(@s);
+        while (my $l = <STDIN>) {
+            $l =~ s/\s+$//;
+            $l =~ s/^(?:\xE2\x97\x8F)?\s*//;
+            if ($l eq "#paste-end") {
+                print(map("$_\n", @s));
+                last;
+            }
+            push(@s, defined($1) ? $1 : "")
+                if $l =~ /^#paste(?: (.*))?$/;
+        }
+    '
+}
+
+_main "$@"
