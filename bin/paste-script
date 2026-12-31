@@ -30,7 +30,7 @@ _main() {
     if [[ $run ]]; then
         exec bash "$f"
     fi
-    echo "wrote $f; to run: bash $f" 1>&2
+    printf 'wrote %s; to run:\nbash %s\n' "$f" "$f" 1>&2
 }
 
 _script() {
