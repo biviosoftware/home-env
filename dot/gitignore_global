@@ -13,3 +13,5 @@ radia-run-install.log
 __pycache__/
 # Excel
 ~$*
+
+**/.claude/settings.local.json
