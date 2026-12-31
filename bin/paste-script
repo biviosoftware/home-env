@@ -7,7 +7,7 @@
 set -eou pipefail
 
 _err() {
-    echo "paste-script: $*" 1>&2
+    _msg "paste-script: $*"
     exit 1
 }
 
@@ -30,7 +30,12 @@ _main() {
     if [[ $run ]]; then
         exec bash "$f"
     fi
-    printf 'wrote %s; to run:\nbash %s\n' "$f" "$f" 1>&2
+    _msg "wrote $f; to run:"
+    _msg "bash $f"
+}
+
+_msg() {
+    echo "$*" 1>&2
 }
 
 _script() {
