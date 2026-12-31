@@ -12,3 +12,9 @@
 (require 'bivio-init)
 (ignore-errors
     (require 'post-bivio-init))
+(add-hook 'shell-mode-hook
+          (lambda ()
+            (setq-local comint-input-filter
+                        (lambda (input)
+                          ;; \u25cf may be copied along with the first line of a Claude reply
+                          (not (string-match-p "\\`[ \t\n]*\\(\\'\\|\u25cf?[ \t]*#paste\\b\\)" input))))))
