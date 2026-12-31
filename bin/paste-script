@@ -26,7 +26,6 @@ _main() {
         _err 'no #paste lines ending with #paste-end'
     fi
     printf '%s\n' "$s" > "$f"
-    printf '%s\n' "$s"
     if [[ $run ]]; then
         exec bash "$f"
     fi
